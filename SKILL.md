@@ -55,7 +55,7 @@ Read only what the task needs. Each file is one topic; read the whole file, then
 | Task | Read |
 | --- | --- |
 | Building or changing a workout plan | [protocol/training.md](protocol/training.md), [programming/00-intro.md](programming/00-intro.md), [programming/01-what-to-ask.md](programming/01-what-to-ask.md), [programming/02-letters-and-schedule.md](programming/02-letters-and-schedule.md), [programming/07-movements-per-muscle.md](programming/07-movements-per-muscle.md), [programming/08-choosing-the-movement.md](programming/08-choosing-the-movement.md), [programming/11-order-inside-a-workout.md](programming/11-order-inside-a-workout.md), then the topic files that fit the person and one or two worked plans like them |
-| Running or logging a workout | [log-format.md](log-format.md), and run [scripts/score.py](scripts/score.py) |
+| Running or logging a workout | [log-format.md](log-format.md), and compute every score with code (below) |
 | Setting up eating | [protocol/eating.md](protocol/eating.md) and [eating/00-quick-start.md](eating/00-quick-start.md) |
 | Daily eating check | [log-format.md](log-format.md) |
 | A question or a situation | the topic file from the index below, then [faq/training.md](faq/training.md) or [faq/eating.md](faq/eating.md) |
@@ -100,14 +100,15 @@ Before showing a plan, check it: every movement is on the protocol lists; compou
 - Log: "Log your work set weight x reps for each exercise, nothing else." One row per exercise per workout, for the work set only. Not the warmup, the feeler or the unlogged second work set. Format: [log-format.md](log-format.md).
 - Static holds (planks and similar): the range is 20-90 seconds. Log the seconds held in place of reps, plus any added weight. A PR is more seconds at the same weight. Past 90 seconds, add weight, but never so much that the hold drops under 30 seconds. The 20-second floor is only for people starting out with no added weight, who often add many seconds every session.
 
-Score = (weight × reps × 0.0333) + weight. Compute every score and percent with the script, never in your head (a test run got 190 × 8 wrong twice):
+Score = (weight × reps × 0.0333) + weight. Compute every score and percent with code, never in your head (a test run got 190 × 8 wrong twice). One line does it; this one scores 190 × 7 against a last set of 185 × 8:
 
 ```
-python scripts/score.py 190 7 --last 185 8
-python scripts/score.py --log training-log.csv --add 2026-10-12,A,Incline DB Flys,40,13
+python -c "s=lambda w,r:w*r*0.0333+w; a=s(190,7); b=s(185,8); print('%.3f vs %.3f, %+.3f%%, PR: %s' % (a, b, (a/b-1)*100, 'yes' if a>b else 'no'))"
 ```
 
-If the log file cannot be written, still give every row with its score and percent: run the script without `--log`, and tell the person in one line that the file was not saved. Never hold scores back. Say nothing else about files, tools or what the log holds.
+Decide the PR on the full numbers, never on rounded ones: here 234.289 beats 234.284, a PR of +0.002%. Show the person scores to one decimal.
+
+If the log file cannot be written, still give every row with its score and percent, and tell the person in one line that the file was not saved. Never hold scores back. Say nothing else about files, tools or what the log holds.
 
 If you cannot run code, use a calculator and check your method against the site's example: 100 × 12 reps = 140. Next time, 100 × 13 reps = 143.3. That's 2.4% more, a PR.
 
